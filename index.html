@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cat Runner — Kawaii Edition</title>
+  <style>
+    :root {
+      /* colors */
+      --bg1: #fff0f6;
+      --bg2: #e0f2fe;
+      --bg3: #f5f3ff;
+      --ink: #413a46;
+      --ui: #ffc6e5;
+      --ui-2: #bfe3ff;
+      --ui-3: #d9f99d;
+      --accent: #fb7185;
+      --accent-2: #60a5fa;
+      --good: #22c55e;
+      --bad: #ef4444;
+      --muted: #8e8aa0;
+      --ground: #ffd6e7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      background: radial-gradient(1200px 600px at 70% -10%, var(--bg2) 0%, var(--bg1) 50%, var(--bg3) 100%);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    /* Stage */
+    .stage {
+      width: min(980px, 96vw);
+      height: min(520px, 70vh);
+      border: 2px solid #ffffffaa;
+      background: linear-gradient(180deg, #ffffffcc 0 64%, #ffffffaa 64% 100%);
+      border-radius: 26px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 60px #00000015, inset 0 0 40px #ffffffaa;
+      transform: translateZ(0);
+    }
+
+    .ground {
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 100px;
+      background:
+        repeating-linear-gradient(90deg, var(--ground) 0 32px, #ffe2ef 32px 64px);
+      box-shadow: 0 -10px 0 #ffffffaa inset;
+      z-index: 2;
+    }
+
+    /* Clouds & deco */
+    .cloud {
+      position: absolute;
+      top: 40px;
+      width: 140px;
+      height: 56px;
+      background: #ffffffc9;
+      border-radius: 999px;
+      filter: blur(.3px);
+      z-index: 1;
+      animation: cloud-move 40s linear infinite;
+    }
+
+    .cloud::after {
+      content: "";
+      position: absolute;
+      width: 96px;
+      height: 56px;
+      background: #ffffffc9;
+      left: 24px;
+      top: -18px;
+      border-radius: 999px;
+    }
+
+    .cloud:nth-child(2) {
+      top: 80px;
+      width: 160px;
+      animation-duration: 60s;
+      animation-delay: -20s;
+    }
+
+    @keyframes cloud-move {
+      from {
+        transform: translateX(100%);
+      }
+      to {
+        transform: translateX(-260px);
+      }
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #fff;
+      border-radius: 2px;
+      transform: rotate(45deg);
+      opacity: .6;
+      animation: sparkle 3s ease-in-out infinite;
+      z-index: 1;
+    }
+
+    .sparkle:nth-child(1) {
+      left: 12%;
+      top: 16%;
+      animation-delay: 0s;
+    }
+
+    .sparkle:nth-child(2) {
+      left: 42%;
+      top: 10%;
+      animation-delay: 1s;
+    }
+
+    .sparkle:nth-child(3) {
+      left: 78%;
+      top: 22%;
+      animation-delay: 2s;
+    }
+
+    @keyframes sparkle {
+      0%, 100% {
+        opacity: 0.3;
+        transform: rotate(45deg) scale(1);
+      }
+      50% {
+        opacity: 1;
+        transform: rotate(45deg) scale(1.4);
+      }
+    }
+
+    /* HUD */
+    .hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+    }
+
+    .badges {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .badge {
+      background: #ffffffcc;
+      border: 2px solid #fff;
+      color: var(--ink);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: 0 6px 16px #00000010;
+      backdrop-filter: blur(4px);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .badge:active {
+      transform: scale(0.96);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .btn {
+      background: linear-gradient(180deg, var(--ui) 0%, var(--ui-2) 100%);
+      color: #2a2a44;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px #00000020;
+      transition: transform 0.2s, box-shadow 0.2s;
+      backdrop-filter: blur(4px);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px #00000030;
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 12px #00000020;
+    }
+
+    .btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* Cat */
+    .cat {
+      --size: 70px;
+      width: var(--size);
+      height: var(--size);
+      position: absolute;
+      left: 86px;
+      bottom: 100px;
+      background: linear-gradient(180deg, #fff 0%, #fde7ef 100%);
+      border: 2px solid #ffd3e6;
+      border-radius: 20px;
+      box-shadow: 0 8px 24px #ff71a530, inset 0 -6px 0 #ffd3e6;
+      transform-origin: 50% 70%;
+      z-index: 5;
+      transition: transform 0.2s;
+    }
+
+    /* Ears */
+    .cat::before,
+    .cat::after {
+      content: "";
+      position: absolute;
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-bottom: 24px solid #ffd3e6;
+      top: -14px;
+      z-index: 1;
+    }
+
+    .cat::before {
+      left: 8px;
+    }
+
+    .cat::after {
+      right: 8px;
+    }
+
+    /* Face */
+    .eye {
+      position: absolute;
+      top: 26px;
+      width: 12px;
+      height: 12px;
+      background: #2b2b3b;
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px #fff inset;
+      transition: transform 0.2s;
+    }
+
+    .eye.left {
+      left: 18px;
+    }
+
+    .eye.right {
+      right: 18px;
+    }
+
+    .cheek {
+      position: absolute;
+      top: 42px;
+      width: 16px;
+      height: 10px;
+      background: #ff9ec2;
+      border-radius: 999px;
+      filter: blur(.2px);
+      opacity: .8;
+    }
+
+    .cheek.left {
+      left: 10px;
+    }
+
+    .cheek.right {
+      right: 10px;
+    }
+
+    .nose {
+      position: absolute;
+      left: 50%;
+      top: 36px;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 6px;
+      background: #fb7185;
+      border-radius: 4px;
+    }
+
+    .mouth {
+      position: absolute;
+      left: 50%;
+      top: 44px;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 4px;
+      background: #fb7185;
+      border-radius: 2px;
+      transition: all 0.2s;
+    }
+
+    .tail {
+      position: absolute;
+      right: -14px;
+      bottom: 22px;
+      width: 30px;
+      height: 12px;
+      background: #fff;
+      border: 2px solid #ffd3e6;
+      border-left: none;
+      border-radius: 0 999px 999px 0;
+      animation: tail-wag 0.8s ease-in-out infinite;
+      transform-origin: left center;
+    }
+
+    @keyframes tail-wag {
+      0%, 100% {
+        transform: rotate(-5deg);
+      }
+      50% {
+        transform: rotate(5deg);
+      }
+    }
+
+    /* Legs (run wobble) */
+    .leg {
+      position: absolute;
+      width: 12px;
+      height: 22px;
+      background: #ffd3e6;
+      bottom: -6px;
+      border-radius: 6px;
+    }
+
+    .leg.l1 {
+      left: 12px;
+      animation: step .35s infinite linear;
+    }
+
+    .leg.l2 {
+      left: 26px;
+      animation: step .35s infinite linear reverse;
+    }
+
+    .leg.l3 {
+      left: 40px;
+      animation: step .35s infinite linear;
+    }
+
+    .leg.l4 {
+      left: 54px;
+      animation: step .35s infinite linear reverse;
+    }
+
+    @keyframes step {
+      0% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(4px);
+      }
+      100% {
+        transform: translateY(0);
+      }
+    }
+
+    /* Jump squash & stretch */
+    .squash {
+      animation: squash .12s ease-out forwards;
+    }
+
+    .stretch {
+      animation: stretch .24s ease-out forwards;
+    }
+
+    .land {
+      animation: land .16s ease-out;
+    }
+
+    @keyframes squash {
+      from {
+        transform: scale(1);
+      }
+      to {
+        transform: scale(1.08, .86);
+      }
+    }
+
+    @keyframes stretch {
+      from {
+        transform: scale(1.08, .86);
+      }
+      to {
+        transform: scale(.94, 1.08);
+      }
+    }
+
+    @keyframes land {
+      from {
+        transform: scale(.96, 1.05);
+      }
+      to {
+        transform: scale(1);
+      }
+    }
+
+    /* Obstacles */
+    .obstacle {
+      position: absolute;
+      bottom: 100px;
+      width: 38px;
+      height: 50px;
+      background: linear-gradient(180deg, #bfe3ff 0%, #93c5fd 60%, #60a5fa 100%);
+      border: 2px solid #e0f2fe;
+      border-radius: 10px;
+      box-shadow: 0 8px 16px #60a5fa30;
+      z-index: 4;
+      transition: transform 0.1s;
+    }
+
+    .obstacle.box {
+      background: linear-gradient(180deg, #ffd6e7, #ff9ec2);
+      border-color: #ffd3e6;
+      box-shadow: 0 8px 16px #ff71a530;
+    }
+
+    .obstacle.tall {
+      height: 76px;
+      background: linear-gradient(180deg, #d1fae5, #86efac);
+      border-color: #bbf7d0;
+      box-shadow: 0 8px 16px #34d39930;
+    }
+
+    .obstacle.fountain {
+      width: 28px;
+      height: 64px;
+      background: linear-gradient(180deg, #a7f3d0, #34d399);
+      border-color: #bbf7d0;
+      box-shadow: 0 8px 16px #34d39930;
+    }
+
+    .obstacle.bouncer {
+      height: 58px;
+      background: linear-gradient(180deg, #fef3c7, #fbbf24);
+      border-color: #fde68a;
+      box-shadow: 0 8px 16px #fbbf2430;
+    }
+
+    /* Overlays */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(#ffffff66, #ffffff33);
+      backdrop-filter: blur(4px);
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .card {
+      background: #ffffffd9;
+      border: 2px solid #fff;
+      padding: 28px 32px;
+      border-radius: 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px #00000015;
+      backdrop-filter: blur(10px);
+      transform: scale(0.9);
+      opacity: 0;
+      transition: transform 0.3s, opacity 0.3s;
+      max-width: 320px;
+      width: 90%;
+    }
+
+    .overlay.active .card {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .title {
+      font-size: 28px;
+      font-weight: 900;
+      margin: 0 0 12px;
+      color: #40243d;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .muted {
+      opacity: .9;
+      font-size: 15px;
+      margin: 12px 0 20px;
+      color: #5c5463;
+      line-height: 1.5;
+    }
+
+    .keys {
+      font-size: 14px;
+      opacity: .9;
+      margin: 16px 0;
+      line-height: 1.6;
+    }
+
+    kbd {
+      background: #fff;
+      border: 2px solid #eee;
+      border-bottom-width: 3px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-weight: 800;
+      display: inline-block;
+      margin: 0 2px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* Shake on hit */
+    .shake {
+      animation: shake .35s;
+    }
+
+    @keyframes shake {
+      0% {
+        transform: translateX(0);
+      }
+      20% {
+        transform: translateX(-8px);
+      }
+      40% {
+        transform: translateX(8px);
+      }
+      60% {
+        transform: translateX(-6px);
+      }
+      80% {
+        transform: translateX(6px);
+      }
+      100% {
+        transform: translateX(0);
+      }
+    }
+
+    /* Score popup */
+    .score-popup {
+      position: absolute;
+      color: var(--accent);
+      font-weight: 900;
+      font-size: 18px;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 10;
+      text-shadow: 0 2px 4px rgba(255,255,255,0.8);
+      animation: score-pop 1s ease-out;
+    }
+
+    @keyframes score-pop {
+      0% {
+        opacity: 0;
+        transform: translateY(0) scale(0.5);
+      }
+      50% {
+        opacity: 1;
+        transform: translateY(-30px) scale(1.2);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-60px) scale(1);
+      }
+    }
+
+    /* Mobile jump button */
+    .jump-btn {
+      position: absolute;
+      right: 20px;
+      bottom: 20px;
+      width: 80px;
+      height: 80px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-weight: 900;
+      font-size: 16px;
+      color: #2a2a44;
+      background: radial-gradient(closest-side, #fff 0 70%, transparent 71%), conic-gradient(from 0deg, var(--ui) 0 50%, var(--ui-2) 50% 100%);
+      box-shadow: 0 10px 24px #00000025;
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.2s, opacity 0.3s;
+    }
+
+    .jump-btn.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .jump-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .stage {
+        height: 62vh;
+        width: 94vw;
+      }
+
+      .title {
+        font-size: 22px;
+      }
+      
+      .card {
+        padding: 20px 24px;
+      }
+      
+      .badge {
+        padding: 6px 12px;
+        font-size: 14px;
+      }
+      
+      .btn {
+        padding: 8px 16px;
+        font-size: 14px;
+      }
+      
+      .jump-btn {
+        width: 70px;
+        height: 70px;
+        right: 15px;
+        bottom: 15px;
+      }
+    }
+
+    /* Game elements animations */
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="stage" id="stage">
+    <div class="hud">
+      <div class="badges">
+        <span class="badge pill"><span class="dot" style="background:var(--accent)"></span> Score: <span
+            id="score">0</span></span>
+        <span class="badge pill"><span class="dot" style="background:var(--accent-2)"></span> Best: <span
+            id="best">0</span></span>
+      </div>
+      <button class="btn" id="restartBtn" disabled>Restart</button>
+    </div>
+
+    <!-- Cat -->
+    <div class="cat" id="cat">
+      <div class="eye left"></div>
+      <div class="eye right"></div>
+      <div class="cheek left"></div>
+      <div class="cheek right"></div>
+      <div class="nose"></div>
+      <div class="mouth"></div>
+      <div class="tail"></div>
+      <div class="leg l1"></div>
+      <div class="leg l2"></div>
+      <div class="leg l3"></div>
+      <div class="leg l4"></div>
+    </div>
+
+    <!-- Ground and clouds -->
+    <div class="ground" id="ground"></div>
+    <div class="cloud" style="left:20%;"></div>
+    <div class="cloud" style="left:70%;"></div>
+
+    <!-- Decorative sparkles -->
+    <div class="sparkle"></div>
+    <div class="sparkle"></div>
+    <div class="sparkle"></div>
+
+    <div class="overlay active" id="startOverlay">
+      <div class="card">
+        <p class="title">Cat Runner — Kawaii</p>
+        <p class="muted">Press <kbd>Space</kbd> / <kbd>↑</kbd> or tap the pink button to jump. Double‑jump is allowed!
+        </p>
+        <p class="keys">Avoid cute obstacles (boxes, tall blocks, fountains, bouncers).</p>
+        <button class="btn" id="startBtn">Start Game</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="gameoverOverlay">
+      <div class="card">
+        <p class="title" style="color:var(--bad)">Game Over</p>
+        <p class="muted">Score: <span id="finalScore">0</span></p>
+        <button class="btn" id="againBtn">Play Again</button>
+      </div>
+    </div>
+
+    <!-- Mobile jump button -->
+    <button class="jump-btn" id="jumpBtn">JUMP</button>
+  </div>
+
+  <script>
+
+    const $ = (sel) => document.querySelector(sel);
+    const stage = $('#stage');
+    const catEl = $('#cat');
+    const scoreEl = $('#score');
+    const bestEl = $('#best');
+    const restartBtn = $('#restartBtn');
+    const startOverlay = $('#startOverlay');
+    const gameoverOverlay = $('#gameoverOverlay');
+    const finalScoreEl = $('#finalScore');
+    const jumpBtn = $('#jumpBtn');
+    const startBtn = $('#startBtn');
+    const againBtn = $('#againBtn');
+
+    
+    const GROUND_Y = 100;
+    const CAT_SIZE = 70;
+    const GRAVITY = 0.58;
+    const JUMP_VELOCITY = 11.6;
+    const DOUBLE_JUMP_V = 10.2;
+    const SPEED_START = 4.6;
+    const SPEED_MAX = 13.5;
+
+    let worldSpeed = SPEED_START;
+    let spawnEvery = 1200; // ms
+
+    //  Sound 
+    let audioCtx;
+    function beep(type = 'sine', freq = 660, dur = 120, vol = 0.08) {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const t0 = audioCtx.currentTime;
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.value = vol; g.gain.setValueAtTime(vol, t0);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur / 1000);
+        o.connect(g).connect(audioCtx.destination); o.start(); o.stop(t0 + dur / 1000);
+      } catch (e) { }
+    }
+    const sfx = {
+      jump() { beep('triangle', 740, 120, 0.09); },
+      djump() { beep('triangle', 880, 120, 0.08); },
+      land() { beep('sine', 420, 60, 0.05); },
+      over() { beep('square', 200, 240, 0.12); },
+      score() { beep('sine', 880, 80, 0.06); }
+    };
+
+    // Game State
+    let y = GROUND_Y;
+    let vy = 0;
+    let jumpsLeft = 2;
+    let alive = false;
+    let tPrev = 0;
+    let score = 0;
+    let best = Number(localStorage.getItem('cat_runner_best_kawaii') || 0);
+    bestEl.textContent = best;
+
+    const obstacles = new Set();
+
+    function reset() {
+      y = GROUND_Y; vy = 0; jumpsLeft = 2; score = 0; scoreEl.textContent = '0';
+      worldSpeed = SPEED_START; spawnEvery = 1200;
+      obstacles.forEach(o => o.el.remove()); obstacles.clear();
+      stage.classList.remove('shake');
+      gameoverOverlay.classList.remove('active');
+      restartBtn.disabled = true;
+      catEl.style.bottom = GROUND_Y + 'px';
+      catEl.classList.remove('stretch', 'squash', 'land');
+      
+      // Show start screen
+      startOverlay.classList.add('active');
+      
+      // Show/hide jump button based on device
+      if ('ontouchstart' in window) {
+        jumpBtn.classList.add('visible');
+      } else {
+        jumpBtn.classList.remove('visible');
+      }
+    }
+
+    function start() {
+      if (alive) return;
+      alive = true;
+      restartBtn.disabled = false;
+      startOverlay.classList.remove('active');
+      tPrev = performance.now();
+      lastSpawn = tPrev;
+      requestAnimationFrame(tick);
+    }
+
+    function gameOver() {
+      if (!alive) return;
+      alive = false; sfx.over();
+      stage.classList.add('shake');
+      finalScoreEl.textContent = score;
+      best = Math.max(best, score);
+      localStorage.setItem('cat_runner_best_kawaii', best);
+      bestEl.textContent = best;
+      setTimeout(() => { gameoverOverlay.classList.add('active'); }, 250);
+    }
+
+    function doJump() {
+      if (!alive) { start(); return; }
+      if (jumpsLeft <= 0) return;
+      catEl.classList.remove('land');
+      if (jumpsLeft === 2) {
+        catEl.classList.remove('stretch');
+        void catEl.offsetWidth;
+        catEl.classList.add('squash');
+        setTimeout(() => { catEl.classList.remove('squash'); catEl.classList.add('stretch'); }, 100);
+        vy = JUMP_VELOCITY; sfx.jump();
+      } else {
+        vy = Math.max(vy, DOUBLE_JUMP_V); sfx.djump();
+      }
+      jumpsLeft--;
+    }
+
+    function createScorePopup(x, y) {
+      const popup = document.createElement('div');
+      popup.className = 'score-popup';
+      popup.textContent = '+1';
+      popup.style.left = x + 'px';
+      popup.style.top = y + 'px';
+      stage.appendChild(popup);
+      
+      // Remove after animation completes
+      setTimeout(() => {
+        if (popup.parentNode) {
+          popup.parentNode.removeChild(popup);
+        }
+      }, 1000);
+    }
+
+    let lastSpawn = 0;
+    function maybeSpawn(now) {
+      if (now - lastSpawn < spawnEvery) return;
+      lastSpawn = now;
+      const kindRand = Math.random();
+      let kind = 'box';
+      if (kindRand < 0.25) kind = 'box';
+      else if (kindRand < 0.5) kind = 'tall';
+      else if (kindRand < 0.75) kind = 'fountain';
+      else kind = 'bouncer';
+
+      const obs = document.createElement('div');
+      obs.className = 'obstacle ' + kind;
+
+      const stageW = stage.clientWidth;
+      obs.style.left = stageW + 'px';
+      stage.appendChild(obs);
+
+      const dims = {
+        w: kind === 'fountain' ? 28 : 38,
+        h: kind === 'tall' ? 76 : (kind === 'fountain' ? 64 : (kind === 'bouncer' ? 58 : 50))
+      };
+
+      const entity = { el: obs, kind, x: stageW, w: dims.w, h: dims.h, passed: false, t: 0 };
+      obstacles.add(entity);
+
+      worldSpeed = Math.min(SPEED_MAX, worldSpeed + 0.04);
+      spawnEvery = Math.max(600, spawnEvery - 8);
+      if (Math.random() < 0.1) lastSpawn += 220;
+    }
+
+    function tick(now) {
+      const dt = Math.min(32, now - tPrev);
+      tPrev = now;
+
+      // gravity
+      vy -= GRAVITY;
+      y = Math.max(GROUND_Y, y + vy);
+      if (y <= GROUND_Y) {
+        if (jumpsLeft !== 2 && alive) { sfx.land(); }
+        y = GROUND_Y; vy = 0; jumpsLeft = 2;
+        catEl.classList.remove('stretch');
+        void catEl.offsetWidth; catEl.classList.add('land');
+      }
+      catEl.style.bottom = y + 'px';
+
+      // obstacles
+      const catRect = { x: 86, y: y, w: CAT_SIZE, h: CAT_SIZE };
+      const toRemove = [];
+      obstacles.forEach(o => {
+        if (o.kind === 'bouncer') {
+          o.t += dt * 0.005;
+          const bob = Math.sin(o.t) * 10;
+          o.el.style.bottom = (GROUND_Y + bob) + 'px';
+        }
+        o.x -= worldSpeed;
+        o.el.style.left = o.x + 'px';
+
+        if (!o.passed && o.x + o.w < catRect.x) {
+          o.passed = true; 
+          score++; 
+          scoreEl.textContent = String(score);
+          sfx.score();
+          createScorePopup(o.x + o.w/2, GROUND_Y + o.h - 20);
+        }
+        if (o.x + o.w < -20) { toRemove.push(o); }
+
+        const hit = !(catRect.x + catRect.w - 18 < o.x ||
+          catRect.x + 8 > o.x + o.w ||
+          catRect.y > (GROUND_Y + (o.kind === 'bouncer' ? Math.sin(o.t) * 10 : 0)) + o.h ||
+          catRect.y + catRect.h < GROUND_Y + (o.kind === 'bouncer' ? Math.sin(o.t) * 10 : 0));
+        if (hit) { gameOver(); }
+      });
+      toRemove.forEach(o => { o.el.remove(); obstacles.delete(o); });
+
+      if (alive) { maybeSpawn(now); requestAnimationFrame(tick); }
+    }
+
+    // Controls 
+    window.addEventListener('keydown', (e) => {
+      if (e.code === "Enter" || e.code === "Space" || e.code === "ArrowUp") {
+        e.preventDefault();
+        if (alive) {
+          doJump();
+        } else if (!e.repeat) {
+          reset(); start();
+        }
+      }
+    });
+
+    stage.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('.btn') && !e.target.closest('.overlay')) {
+        if (alive) doJump();
+      }
+    });
+
+    // Mobile jump button
+    jumpBtn.addEventListener('click', () => {
+      doJump();
+    });
+
+    // Start button
+    startBtn.addEventListener('click', () => {
+      start();
+    });
+
+    againBtn.addEventListener('click', () => { reset(); start(); });
+    restartBtn.addEventListener('click', () => { reset(); start(); });
+
+    // show jump button
+    if ('ontouchstart' in window) {
+      jumpBtn.classList.add('visible');
+    }
+
+    // Init
+    reset();
+  </script>
+</body>
+
+</html>
